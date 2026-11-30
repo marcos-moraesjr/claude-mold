@@ -25,7 +25,19 @@
         ]
       }
     ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/limite-subagente.mjs\"" }
+        ]
+      }
+    ],
     "PreToolUse": [
+      {
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/limite-subagente.mjs\"" }
+        ]
+      },
       {
         "matcher": "Edit|Write|NotebookEdit|Bash|PowerShell",
         "hooks": [

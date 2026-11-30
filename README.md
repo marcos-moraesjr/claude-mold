@@ -19,10 +19,22 @@ e skill pessoal de mesmo nome convive com a do plugin.
 - **Instruções** (injetadas no início da sessão): um pedido por vez, TDD, regras de Git,
   dívida técnica, código, documentação e estilo de resposta curto (desliga com "normal mode").
 - **Skills:** `mold:commit`, `mold:deploy`, `mold:documentar`, `mold:fechar-entrega`,
-  `mold:guardiao`, `mold:protocolo-remoto`, `mold:tarefa-longa`.
+  `mold:guardiao`, `mold:maestro`, `mold:protocolo-remoto`, `mold:tarefa-longa`.
 - **Hooks:** reserva de arquivos entre sessões paralelas (a primeira edição reserva; arquivo de
   outra sessão é bloqueado), proteção do stage, do push e das mensagens de commit, sugestão de skill, checagem de qualidade
   no fim do turno e aviso de contexto grande.
+
+## Maestro
+
+`/mold:maestro <tarefa> [outras tarefas] [meta=100] [auto]` executa as etapas de
+`docs/em-andamento/<tarefa>.md`, um subagente por etapa. Várias tarefas rodam em paralelo.
+Cada tarefa para após a etapa, salvo com `auto`.
+
+Na meta de contexto (em milhares de tokens) o subagente documenta e encerra, e outro continua.
+30k acima dela, só o documento da tarefa pode ser lido ou editado.
+O limite depende do formato interno do transcript; se não puder ler, avisa.
+
+Subagentes da mesma sessão dividem a reserva de arquivos: ela não os protege entre si.
 
 ## Reservas entre sessões
 
