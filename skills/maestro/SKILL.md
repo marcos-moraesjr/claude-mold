@@ -1,14 +1,14 @@
 ---
 name: maestro
 description: Executa as etapas de uma ou mais tarefas longas, um subagente com contexto limpo por etapa. Só por pedido do usuário, com /mold:maestro.
-argument-hint: <tarefa> [outras tarefas] [meta=100] [auto]
+argument-hint: <tarefa> [outras tarefas] [meta=160] [auto]
 disable-model-invocation: true
 ---
 
 # Maestro
 
 Argumentos: `$ARGUMENTS`. Cada tarefa é `docs/em-andamento/<tarefa>.md` (skill
-`mold:tarefa-longa`). Sem tarefa, liste os documentos e pergunte. Meta padrão: 100
+`mold:tarefa-longa`). Sem tarefa, liste os documentos e pergunte. Meta padrão: 160
 (milhares de tokens).
 
 Você só coordena: não leia código, não implemente, não rode testes. Chamar este comando
@@ -16,14 +16,15 @@ autoriza os subagentes.
 
 1. De cada documento, leia só o status e as etapas (Grep). Pegue a primeira `- [ ]`.
    Tarefa sem etapa aberta ou bloqueada: avise e deixe de fora.
-2. Dispare um subagente `general-purpose` por tarefa, em segundo plano, todos na mesma
+2. Dispare um subagente `mold:executor` por tarefa, em segundo plano, todos na mesma
    resposta; nunca `fork`, nunca dois na mesma tarefa. A primeira linha do pedido é o
    marcador, com o caminho relativo e a meta:
 
    ```
-   [mold:maestro doc=docs/em-andamento/<tarefa>.md meta=100]
+   [mold:maestro doc=docs/em-andamento/<tarefa>.md meta=160]
    Retome lendo o documento acima. Faça só a etapa <N>, seguindo as regras do projeto.
    Ao concluir, marque [x] e atualize Feito, Falta e Retomar.
+   Se parar antes, registre em Retomar arquivo:linha e o próximo passo exato.
    Não faça commit, push nem validação manual.
    Outras tarefas podem estar editando este repositório (<tarefas>): releia antes de
    editar, não reverta mudança alheia e relate falha em arquivo que não é seu.

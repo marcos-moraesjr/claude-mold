@@ -26,11 +26,13 @@ e skill pessoal de mesmo nome convive com a do plugin.
 
 ## Maestro
 
-`/mold:maestro <tarefa> [outras tarefas] [meta=100] [auto]` executa as etapas de
+`/mold:maestro <tarefa> [outras tarefas] [meta=160] [auto]` executa as etapas de
 `docs/em-andamento/<tarefa>.md`, um subagente por etapa. Várias tarefas rodam em paralelo.
 Cada tarefa para após a etapa, salvo com `auto`.
 
-Na meta de contexto (em milhares de tokens) o subagente documenta e encerra, e outro continua.
+O subagente é o `mold:executor`, que recebe as mesmas instruções e o índice do projeto.
+
+Na meta de contexto (padrão 160, em milhares de tokens) o subagente documenta e encerra, e outro continua.
 30k acima dela, só o documento da tarefa pode ser lido ou editado.
 O limite depende do formato interno do transcript; se não puder ler, avisa.
 

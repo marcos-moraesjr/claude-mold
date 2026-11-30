@@ -1,4 +1,4 @@
-// Hook SessionStart. Plugin não distribui CLAUDE.md nem rules, então as
+// Hook SessionStart e SubagentStart (só mold:executor). Plugin não distribui CLAUDE.md nem rules, então as
 // instruções entram por aqui. `regras` e `projeto` são chamadas separadas para
 // cada saída ficar abaixo do limite de contexto de um hook.
 import { readdirSync, readFileSync } from "node:fs";
@@ -39,8 +39,9 @@ function projectIndex() {
   }
 }
 
-function project() {
-  const tasks = tasksInProgress();
+// O executor já recebe a própria tarefa; citar as outras o desviaria.
+function project(event) {
+  const tasks = event === "SubagentStart" ? [] : tasksInProgress();
   const resume =
     tasks.length > 0
       ? `Tarefas longas em andamento (skill \`mold:tarefa-longa\`; leia o arquivo antes de reexplorar): ${tasks.join(", ")}.`
@@ -48,11 +49,20 @@ function project() {
   return [resume, projectIndex()];
 }
 
-const parts = process.argv[2] === "projeto" ? project() : rules();
+function hookEvent() {
+  try {
+    return JSON.parse(readFileSync(0, "utf8")).hook_event_name ?? "SessionStart";
+  } catch {
+    return "SessionStart";
+  }
+}
+
+const event = hookEvent();
+const parts = process.argv[2] === "projeto" ? project(event) : rules();
 const context = parts.filter(Boolean).join("\n");
 
 if (context) {
   process.stdout.write(
-    JSON.stringify({ hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: context } }),
+    JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: context } }),
   );
 }

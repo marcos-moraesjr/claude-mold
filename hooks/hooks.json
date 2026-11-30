@@ -11,6 +11,15 @@
         ]
       }
     ],
+    "SubagentStart": [
+      {
+        "matcher": "mold:executor",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/session-index.mjs\" regras" },
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/session-index.mjs\" projeto" }
+        ]
+      }
+    ],
     "SessionEnd": [
       {
         "hooks": [

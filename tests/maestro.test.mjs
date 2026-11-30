@@ -1,7 +1,7 @@
 // Limite de contexto dos subagentes disparados por mold:maestro.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
@@ -60,4 +60,37 @@ test("subagentes em paralelo têm limite e documento próprios", () => {
 test("sem transcript do subagente, avisa que o limite não vale", () => {
   const input = { ...subagent(1_000), agent_id: "sumido", session_id: `sumido-${Date.now()}` };
   assert.match(run(input, "PostToolUse"), /systemMessage.*não aplicado/);
+});
+
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+
+test("executor recebe as instruções e o índice do projeto no SubagentStart", () => {
+  mkdirSync(join(root, ".claude/skills"), { recursive: true });
+  mkdirSync(join(root, "docs/em-andamento"), { recursive: true });
+  writeFileSync(join(root, ".claude/skills/INDEX.md"), "indice-do-projeto");
+  writeFileSync(join(root, "docs/em-andamento/outra.md"), "Status: em andamento");
+  const [group] = JSON.parse(read("hooks/hooks.json")).hooks.SubagentStart;
+  assert.equal(group.matcher, "mold:executor");
+  const outputs = group.hooks.map(({ command }) => {
+    const path = fileURLToPath(new URL("../hooks/session-index.mjs", import.meta.url));
+    const result = spawnSync(process.execPath, [path, command.split(" ").at(-1)], {
+      encoding: "utf8",
+      input: JSON.stringify({ hook_event_name: "SubagentStart" }),
+      env: { ...process.env, CLAUDE_PROJECT_DIR: root },
+    });
+    return JSON.parse(result.stdout).hookSpecificOutput;
+  });
+  assert.deepEqual(outputs.map((o) => o.hookEventName), ["SubagentStart", "SubagentStart"]);
+  assert.match(outputs[0].additionalContext, /Padrão de trabalho/);
+  assert.match(outputs[0].additionalContext, /Estilo de resposta/);
+  assert.equal(outputs[1].additionalContext, "indice-do-projeto");
+});
+
+test("maestro usa o executor, meta 160 e PARCIAL com o ponto de retomada", () => {
+  const skill = read("skills/maestro/SKILL.md");
+  assert.match(skill, /mold:executor/);
+  assert.match(skill, /meta=160/);
+  assert.doesNotMatch(skill, /meta=100|general-purpose/);
+  assert.match(read("agents/executor.md"), /^name: executor$/m);
+  assert.match(run(subagent(101_000), "PostToolUse"), /arquivo:linha.*próximo passo/);
 });

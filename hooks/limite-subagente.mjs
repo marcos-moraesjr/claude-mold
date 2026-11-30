@@ -36,7 +36,8 @@ const output = (event, fields) => emit({ hookSpecificOutput: { hookEventName: ev
 
 const order = (doc, tokens) =>
   `Contexto do subagente em ${Math.round(tokens / 1000)}k. Pare de implementar. ` +
-  `Registre Feito, Falta e Retomar em ${doc}, não marque a etapa como feita e responda começando por PARCIAL.`;
+  `Registre Feito, Falta e Retomar em ${doc}, com arquivo:linha e o próximo passo exato, ` +
+  "não marque a etapa como feita e responda começando por PARCIAL.";
 
 function touchesDoc(input, doc) {
   const file = input.tool_input?.file_path;
