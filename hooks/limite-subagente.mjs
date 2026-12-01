@@ -1,12 +1,12 @@
 // Hook PreToolUse e PostToolUse: limita o contexto dos subagentes de mold:maestro.
-// Na meta, pede para documentar e encerrar; 30k acima, só libera o documento da tarefa.
+// Na meta, pede para documentar e encerrar; 50k acima, só libera o documento da tarefa.
 // Subagente sem o marcador no pedido não é afetado.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const MARKER = /\[mold:maestro doc=([^\s\]"\\]+) meta=(\d+)\]/;
-const SLACK = 30_000;
+const SLACK = 50_000;
 const DOC_TOOLS = new Set(["Read", "Edit", "Write"]);
 
 function contextTokens(lines) {

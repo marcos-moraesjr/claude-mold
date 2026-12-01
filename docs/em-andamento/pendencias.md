@@ -20,7 +20,7 @@ Cada falha começa por teste de regressão. Commit só quando pedido. Sem depend
 - [x] 2. Segredo no commit: `cd`, `commit <arquivo>`, `commit -a`, `--message x` (36/36 testes; 0.2.1)
 - [x] 4. Guardião entre raiz e subpasta (37/37 testes; 0.2.1)
 - [x] 1. Regras de evidência: o usuário decidiu manter `instrucoes/regras.md` como está
-- [ ] 6. Evals, comparando com `a0ee8aa`; sem saldo para `claude plugin eval`, formato alternativo a decidir
+- [x] 6. Sem evals (sem saldo). Testes da 0.2.1 contra a 0.1.2 (`a0ee8aa`): 13 de 37 passam; comportamento do modelo não medido
 
 ## Pendências do humano
 

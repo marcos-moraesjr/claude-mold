@@ -45,7 +45,8 @@ test("passou da meta, manda documentar e responder PARCIAL uma única vez", () =
 });
 
 test("passou do teto, só o documento da própria tarefa pode ser lido ou editado", () => {
-  const input = subagent(131_000);
+  assert.equal(run(subagent(149_000), "PreToolUse"), "");
+  const input = subagent(151_000);
   assert.match(run(input, "PreToolUse"), /"deny".*PARCIAL/);
   assert.match(run(input, "PreToolUse", "Edit", join(root, "src/a.ts")), /"deny"/);
   assert.match(run(input, "PreToolUse", "Edit", join(root, "docs/em-andamento/y.md")), /"deny"/);
@@ -86,11 +87,11 @@ test("executor recebe as instruções e o índice do projeto no SubagentStart", 
   assert.equal(outputs[1].additionalContext, "indice-do-projeto");
 });
 
-test("maestro usa o executor, meta 160 e PARCIAL com o ponto de retomada", () => {
+test("maestro usa o executor, meta 100 e PARCIAL com o ponto de retomada", () => {
   const skill = read("skills/maestro/SKILL.md");
   assert.match(skill, /mold:executor/);
-  assert.match(skill, /meta=160/);
-  assert.doesNotMatch(skill, /meta=100|general-purpose/);
+  assert.match(skill, /meta=100/);
+  assert.doesNotMatch(skill, /meta=160|general-purpose/);
   assert.match(read("agents/executor.md"), /^name: executor$/m);
   assert.match(run(subagent(101_000), "PostToolUse"), /arquivo:linha.*próximo passo/);
 });

@@ -1,0 +1,10 @@
+# Teste comparativo local (roteiro, scripts e resultados)
+bench/
+
+node_modules/
+evals/results/
+*.log
+
+.env
+.env.*
+!.env.example
