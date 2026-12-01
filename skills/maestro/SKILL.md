@@ -3,6 +3,7 @@ name: maestro
 description: Executa as etapas de uma ou mais tarefas longas, um subagente com contexto limpo por etapa. Só por pedido do usuário, com /mold:maestro.
 argument-hint: <tarefa> [outras tarefas] [meta=160] [auto]
 disable-model-invocation: true
+model: haiku
 ---
 
 # Maestro

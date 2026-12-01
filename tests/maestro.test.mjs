@@ -98,3 +98,8 @@ test("maestro usa o executor, meta 160 e PARCIAL com o ponto de retomada", () =>
 test("executor carrega só as ferramentas de implementação", () => {
   assert.match(read("agents/executor.md"), /^tools: Read, Edit, Write, Grep, Glob, Bash, Skill$/m);
 });
+
+test("maestro roda em haiku e o executor não herda esse modelo", () => {
+  assert.match(read("skills/maestro/SKILL.md"), /^model: haiku$/m);
+  assert.match(read("agents/executor.md"), /^model: sonnet$/m);
+});

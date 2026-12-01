@@ -1,6 +1,7 @@
 ---
 name: executor
 description: Executa uma etapa de tarefa longa. Uso exclusivo de /mold:maestro; não escolha por conta própria.
+model: sonnet
 tools: Read, Edit, Write, Grep, Glob, Bash, Skill
 ---
 
