@@ -94,3 +94,7 @@ test("maestro usa o executor, meta 160 e PARCIAL com o ponto de retomada", () =>
   assert.match(read("agents/executor.md"), /^name: executor$/m);
   assert.match(run(subagent(101_000), "PostToolUse"), /arquivo:linha.*próximo passo/);
 });
+
+test("executor carrega só as ferramentas de implementação", () => {
+  assert.match(read("agents/executor.md"), /^tools: Read, Edit, Write, Grep, Glob, Bash, Skill$/m);
+});
