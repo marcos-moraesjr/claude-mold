@@ -162,3 +162,21 @@ test("maestro roda em haiku e o executor não herda esse modelo", () => {
   assert.match(read("skills/maestro/SKILL.md"), /^model: haiku$/m);
   assert.match(read("agents/executor.md"), /^model: sonnet$/m);
 });
+
+// Formato real: anexos com a fala do usuário vêm antes do pedido do maestro.
+function prefixed(input) {
+  const path = join(root, `sessao/subagents/agent-${input.agent_id}.jsonl`);
+  const attachment = { type: "attachment", attachment: { type: "queued_command", prompt: "faça por completo" } };
+  writeFileSync(path, `${JSON.stringify(attachment)}\n${readFileSync(path, "utf8")}`);
+  return input;
+}
+
+test("anexo antes do pedido não desliga o limite nem o encadeamento", () => {
+  assert.match(run(prefixed(subagent(121_000)), "PostToolUse"), /andamento\/x\.md/);
+  const doc = join(root, "docs/em-andamento/anexo.md");
+  mkdirSync(join(root, "docs/em-andamento"), { recursive: true });
+  writeFileSync(doc, "- [x] 3c.6 base\n- [ ] 3c.7 tela");
+  const prompt = "[mold:maestro doc=docs/em-andamento/anexo.md meta=120]\nFaça só a etapa 3c.6, seguindo.";
+  const input = prefixed(subagent(60_000, "anexo", prompt));
+  assert.match(stop(input, "FEITO", join(root, "home-anexo")), /"block".*3c\.7 tela/);
+});

@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 const CEILING = 75_000;
 const BLOCKED = /^Status:\s*bloqueada/im;
 const OPEN_STEP = /^\s*- \[ \] (.+)$/m;
-const STEP_ID = /^\W*(?:etapa\s+)?(\d+(?:\.\d+)*)/i;
+const STEP_ID = /^\W*(?:etapa\s+)?(\d+[a-z]?(?:\.\d+[a-z]?)*)/i;
 
 function openStep(doc) {
   // Tarefa concluída apaga o documento.

@@ -5,10 +5,10 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { nextStep, order } from "./proxima-etapa.mjs";
-import { contextTokens, MARKER, peakTokens, transcriptPath } from "./transcript-subagente.mjs";
+import { contextTokens, MARKER, peakTokens, requestPrompt, transcriptPath } from "./transcript-subagente.mjs";
 
 const DIR = join(homedir(), ".claude/mold");
-const STEP = /etapa (\d+(?:\.\d+)*)/;
+const STEP = /etapa (\d+[a-z]?(?:\.\d+[a-z]?)*)/;
 const RESULT = /^\W*(FEITO|PARCIAL|BLOQUEADO)/;
 
 // Etapa em curso e contexto em que ela começou.
@@ -26,11 +26,12 @@ function finish(input) {
   const transcript = transcriptPath(input);
   if (!existsSync(transcript)) return;
   const lines = readFileSync(transcript, "utf8").split("\n");
-  const marker = lines[0].match(MARKER);
+  const prompt = requestPrompt(lines);
+  const marker = prompt.match(MARKER);
   if (!marker) return;
   const project = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
   const stateFile = join(tmpdir(), `claude-maestro-etapa-${input.agent_id}`);
-  const { etapa, inicio } = current(stateFile, lines[0]);
+  const { etapa, inicio } = current(stateFile, prompt);
   const resultado = input.last_assistant_message?.match(RESULT)?.[1] ?? null;
   const tokens = contextTokens(lines);
   append({

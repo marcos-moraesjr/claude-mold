@@ -8,6 +8,17 @@ export function transcriptPath(input) {
   return join(session, "subagents", `agent-${input.agent_id}.jsonl`);
 }
 
+// O pedido é a primeira mensagem de usuário, não a primeira linha: antes dele vêm
+// anexos com a fala do usuário ao coordenador.
+export function requestPrompt(lines) {
+  for (const line of lines) {
+    if (!line.includes('"role":"user"')) continue;
+    const { content } = JSON.parse(line).message ?? {};
+    if (content) return typeof content === "string" ? content : content.map((block) => block.text ?? "").join("\n");
+  }
+  return "";
+}
+
 function lineTokens(line) {
   if (!line.includes('"usage"')) return 0;
   const usage = JSON.parse(line).message?.usage;

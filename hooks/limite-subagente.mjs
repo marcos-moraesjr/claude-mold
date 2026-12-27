@@ -4,7 +4,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { contextTokens, MARKER, transcriptPath } from "./transcript-subagente.mjs";
+import { contextTokens, MARKER, requestPrompt, transcriptPath } from "./transcript-subagente.mjs";
 
 const SLACK = 50_000;
 const DOC_TOOLS = new Set(["Read", "Edit", "Write"]);
@@ -38,7 +38,7 @@ function touchesDoc(input, doc) {
 
 function enforce(input, transcript) {
   const lines = readFileSync(transcript, "utf8").split("\n");
-  const marker = lines[0].match(MARKER);
+  const marker = requestPrompt(lines).match(MARKER);
   if (!marker) return;
   const [, doc, goal] = marker;
   const limit = Number(goal) * 1000;
