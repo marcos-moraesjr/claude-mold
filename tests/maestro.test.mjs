@@ -13,7 +13,7 @@ mkdirSync(join(root, "sessao/subagents"), { recursive: true });
 const script = fileURLToPath(new URL("../hooks/limite-subagente.mjs", import.meta.url));
 let count = 0;
 
-function subagent(tokens, doc = "x", prompt = `[mold:maestro doc=docs/em-andamento/${doc}.md meta=100]`) {
+function subagent(tokens, doc = "x", prompt = `[mold:maestro doc=docs/em-andamento/${doc}.md meta=120]`) {
   const agentId = `a${process.pid}-${Date.now()}-${count++}`;
   const lines = [
     { isSidechain: true, message: { role: "user", content: prompt } },
@@ -32,21 +32,21 @@ function run(input, event, tool = "Bash", file) {
 }
 
 test("abaixo da meta, fora de subagente ou sem marcador, não diz nada", () => {
-  assert.equal(run(subagent(99_000), "PostToolUse"), "");
+  assert.equal(run(subagent(119_000), "PostToolUse"), "");
   assert.equal(run(subagent(200_000, "x", "explore o código"), "PreToolUse"), "");
   assert.equal(run({ ...subagent(200_000), agent_id: undefined }, "PreToolUse"), "");
 });
 
-test("passou da meta, manda documentar e responder PARCIAL uma única vez", () => {
-  const input = subagent(101_000);
-  assert.match(run(input, "PostToolUse"), /additionalContext.*docs\/em-andamento\/x\.md.*PARCIAL/);
+test("passou da meta, permite terminar o que couber ou responder PARCIAL, uma única vez", () => {
+  const input = subagent(121_000);
+  assert.match(run(input, "PostToolUse"), /additionalContext.*cabe em.*30k.*termine.*docs\/em-andamento\/x\.md.*PARCIAL/);
   assert.equal(run(input, "PostToolUse"), "");
   assert.equal(run(input, "PreToolUse"), "");
 });
 
 test("passou do teto, só o documento da própria tarefa pode ser lido ou editado", () => {
-  assert.equal(run(subagent(149_000), "PreToolUse"), "");
-  const input = subagent(151_000);
+  assert.equal(run(subagent(170_000), "PreToolUse"), "");
+  const input = subagent(171_000);
   assert.match(run(input, "PreToolUse"), /"deny".*PARCIAL/);
   assert.match(run(input, "PreToolUse", "Edit", join(root, "src/a.ts")), /"deny"/);
   assert.match(run(input, "PreToolUse", "Edit", join(root, "docs/em-andamento/y.md")), /"deny"/);
@@ -54,13 +54,42 @@ test("passou do teto, só o documento da própria tarefa pode ser lido ou editad
 });
 
 test("subagentes em paralelo têm limite e documento próprios", () => {
-  assert.match(run(subagent(101_000, "a"), "PostToolUse"), /andamento\/a\.md/);
-  assert.match(run(subagent(101_000, "b"), "PostToolUse"), /andamento\/b\.md/);
+  assert.match(run(subagent(121_000, "a"), "PostToolUse"), /andamento\/a\.md/);
+  assert.match(run(subagent(121_000, "b"), "PostToolUse"), /andamento\/b\.md/);
 });
 
 test("sem transcript do subagente, avisa que o limite não vale", () => {
   const input = { ...subagent(1_000), agent_id: "sumido", session_id: `sumido-${Date.now()}` };
   assert.match(run(input, "PostToolUse"), /systemMessage.*não aplicado/);
+});
+
+function stop(input, message, home) {
+  const path = fileURLToPath(new URL("../hooks/consumo-subagente.mjs", import.meta.url));
+  const payload = { ...input, hook_event_name: "SubagentStop", last_assistant_message: message };
+  const env = { ...process.env, HOME: home, USERPROFILE: home, CLAUDE_PROJECT_DIR: root };
+  const result = spawnSync(process.execPath, [path], { encoding: "utf8", input: JSON.stringify(payload), env });
+  assert.equal(result.status, 0, result.stderr);
+  return result.stdout;
+}
+
+test("ao fim do executor, registra tarefa, etapa, pico de contexto e resultado", () => {
+  const home = join(root, "home");
+  const prompt = "[mold:maestro doc=docs/em-andamento/x.md meta=120]\nFaça só a etapa 2.1, seguindo as regras.";
+  assert.equal(stop(subagent(130_000, "x", prompt), "PARCIAL: falta testar", home), "");
+  assert.equal(stop(subagent(80_000, "x", prompt), "**FEITO**. 3 testes", home), "");
+  assert.equal(stop(subagent(80_000, "x", "explore o código"), "FEITO", home), "");
+  const lines = readFileSync(join(home, ".claude/mold/consumo.jsonl"), "utf8").trim().split("\n");
+  const records = lines.map((line) => JSON.parse(line));
+  assert.deepEqual(
+    records.map(({ projeto, doc, etapa, pico, resultado }) => [projeto, doc, etapa, pico, resultado]),
+    [
+      [root, "docs/em-andamento/x.md", "2.1", 130_000, "PARCIAL"],
+      [root, "docs/em-andamento/x.md", "2.1", 80_000, "FEITO"],
+    ],
+  );
+  const [group] = JSON.parse(read("hooks/hooks.json")).hooks.SubagentStop;
+  assert.equal(group.matcher, "mold:executor");
+  assert.match(read("skills/tarefa-longa/SKILL.md"), /consumo\.jsonl/);
 });
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -87,13 +116,13 @@ test("executor recebe as instruções e o índice do projeto no SubagentStart", 
   assert.equal(outputs[1].additionalContext, "indice-do-projeto");
 });
 
-test("maestro usa o executor, meta 100 e PARCIAL com o ponto de retomada", () => {
+test("maestro usa o executor, meta 120 e PARCIAL com o ponto de retomada", () => {
   const skill = read("skills/maestro/SKILL.md");
   assert.match(skill, /mold:executor/);
-  assert.match(skill, /meta=100/);
+  assert.match(skill, /meta=120/);
   assert.doesNotMatch(skill, /meta=160|general-purpose/);
   assert.match(read("agents/executor.md"), /^name: executor$/m);
-  assert.match(run(subagent(101_000), "PostToolUse"), /arquivo:linha.*próximo passo/);
+  assert.match(run(subagent(121_000), "PostToolUse"), /arquivo:linha.*próximo passo/);
 });
 
 test("executor carrega só as ferramentas de implementação", () => {

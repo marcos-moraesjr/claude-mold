@@ -21,6 +21,14 @@
         ]
       }
     ],
+    "SubagentStop": [
+      {
+        "matcher": "mold:executor",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/consumo-subagente.mjs\"" }
+        ]
+      }
+    ],
     "SessionEnd": [
       {
         "hooks": [

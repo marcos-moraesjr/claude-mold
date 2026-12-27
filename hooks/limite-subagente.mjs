@@ -1,27 +1,13 @@
 // Hook PreToolUse e PostToolUse: limita o contexto dos subagentes de mold:maestro.
-// Na meta, pede para documentar e encerrar; 50k acima, só libera o documento da tarefa.
+// Na meta, permite só terminar o que couber; 50k acima, só libera o documento da tarefa.
 // Subagente sem o marcador no pedido não é afetado.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { contextTokens, MARKER, transcriptPath } from "./transcript-subagente.mjs";
 
-const MARKER = /\[mold:maestro doc=([^\s\]"\\]+) meta=(\d+)\]/;
 const SLACK = 50_000;
 const DOC_TOOLS = new Set(["Read", "Edit", "Write"]);
-
-function contextTokens(lines) {
-  for (let i = lines.length - 1; i >= 0; i--) {
-    if (!lines[i].includes('"usage"')) continue;
-    const usage = JSON.parse(lines[i]).message?.usage;
-    if (!usage) continue;
-    const total =
-      (usage.input_tokens ?? 0) +
-      (usage.cache_read_input_tokens ?? 0) +
-      (usage.cache_creation_input_tokens ?? 0);
-    if (total > 0) return total;
-  }
-  return 0;
-}
 
 // Verdadeiro só na primeira chamada de cada chave.
 function firstTime(key) {
@@ -34,10 +20,15 @@ function firstTime(key) {
 const emit = (payload) => process.stdout.write(JSON.stringify(payload));
 const output = (event, fields) => emit({ hookSpecificOutput: { hookEventName: event, ...fields } });
 
+const notice = (doc, tokens) =>
+  `Contexto do subagente em ${Math.round(tokens / 1000)}k. Se o que falta da etapa cabe em mais ` +
+  `uns 30k, termine. Senão pare, registre Feito, Falta e Retomar em ${doc}, com arquivo:linha e o ` +
+  "próximo passo exato, não marque a etapa como feita, responda começando por PARCIAL e informe o consumo.";
+
 const order = (doc, tokens) =>
   `Contexto do subagente em ${Math.round(tokens / 1000)}k. Pare de implementar. ` +
   `Registre Feito, Falta e Retomar em ${doc}, com arquivo:linha e o próximo passo exato, ` +
-  "não marque a etapa como feita e responda começando por PARCIAL.";
+  "não marque a etapa como feita responda começando por PARCIAL e informe o consumo.";
 
 function touchesDoc(input, doc) {
   const file = input.tool_input?.file_path;
@@ -54,7 +45,7 @@ function enforce(input, transcript) {
   const tokens = contextTokens(lines);
   const event = input.hook_event_name;
   if (event === "PostToolUse" && tokens > limit && firstTime(input.agent_id)) {
-    output(event, { additionalContext: order(doc, tokens) });
+    output(event, { additionalContext: notice(doc, tokens) });
   }
   if (event === "PreToolUse" && tokens > limit + SLACK && !touchesDoc(input, doc)) {
     output(event, { permissionDecision: "deny", permissionDecisionReason: order(doc, tokens) });
@@ -64,8 +55,7 @@ function enforce(input, transcript) {
 try {
   const input = JSON.parse(readFileSync(0, "utf8"));
   if (input.agent_id) {
-    const session = input.transcript_path.replace(/\.jsonl$/, "");
-    const transcript = join(session, "subagents", `agent-${input.agent_id}.jsonl`);
+    const transcript = transcriptPath(input);
     if (existsSync(transcript)) enforce(input, transcript);
     else if (firstTime(`sem-${input.session_id}`)) {
       emit({ systemMessage: `Limite de contexto não aplicado: ${transcript} não existe.` });
