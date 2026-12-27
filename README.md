@@ -94,6 +94,8 @@ Declare o comando por projeto em `~/.claude/qualidade.json`, fora do repositóri
 { "/caminho/do/projeto": "npm run lint" }
 ```
 
+Arquivo com cabeçalho de código gerado (`@generated`, `auto-generated`, `DO NOT EDIT`)
+fica fora do limite de linhas.
 Sem declaração, só o limite de 500 linhas por arquivo é conferido, com aviso uma vez
 por sessão. A comparação parte do `HEAD` do início da sessão, então commit no meio
 não esconde mudança. Reprovação repetida no mesmo turno vira aviso, sem bloquear.
