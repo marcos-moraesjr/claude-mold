@@ -14,7 +14,7 @@
     ],
     "SubagentStart": [
       {
-        "matcher": "mold:executor",
+        "matcher": "mold:executor|mold:auditor",
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/session-index.mjs\" regras" },
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/session-index.mjs\" projeto" }
@@ -77,6 +77,7 @@
       {
         "matcher": "Bash",
         "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guardar-doc-tarefa.mjs\"" },
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/require-rtk.mjs\"" }
         ]
       }

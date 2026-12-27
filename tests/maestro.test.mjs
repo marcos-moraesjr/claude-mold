@@ -129,7 +129,7 @@ test("executor recebe as instruções e o índice do projeto no SubagentStart", 
   writeFileSync(join(root, ".claude/skills/INDEX.md"), "indice-do-projeto");
   writeFileSync(join(root, "docs/em-andamento/outra.md"), "Status: em andamento");
   const [group] = JSON.parse(read("hooks/hooks.json")).hooks.SubagentStart;
-  assert.equal(group.matcher, "mold:executor");
+  assert.equal(group.matcher, "mold:executor|mold:auditor");
   const outputs = group.hooks.map(({ command }) => {
     const path = fileURLToPath(new URL("../hooks/session-index.mjs", import.meta.url));
     const result = spawnSync(process.execPath, [path, command.split(" ").at(-1)], {

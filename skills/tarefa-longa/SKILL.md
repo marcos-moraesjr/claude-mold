@@ -22,6 +22,7 @@ Estado em `docs/em-andamento/<tarefa>.md`, para outro agente retomar lendo só e
   com a ferramenta `AskUserQuestion` (uma pergunta por dúvida, opções com a recomendada
   primeiro), nunca como texto no chat, e registre a resposta em Decisões.
 - Concluída: delete o arquivo e a pasta que criou. Sem stage sem consentimento.
+  Em execução pelo `/mold:maestro`, só o `mold:auditor` apaga, depois de conferir.
 
 Conteúdo: título; `Status: em andamento | bloqueada | concluída`; Objetivo; Decisões
 (com porquê); Etapas em checklist; Feito (arquivo:linha, teste, commit); Falta;
