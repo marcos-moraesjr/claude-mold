@@ -64,6 +64,8 @@ function projectTriggers() {
 const input = JSON.parse((await readStdin()) || "{}");
 const prompt = withoutAccents(String(input?.prompt ?? "").replace(PASTED, " ").toLowerCase());
 const matches = [...TRIGGERS, ...projectTriggers()].filter(({ pattern }) => pattern.test(prompt));
+// Plano é sempre trabalho longo, mesmo sem gatilho no texto.
+if (input?.permission_mode === "plan") matches.push({ skill: "mold:tarefa-longa" });
 const skills = [...new Set(matches.map(({ skill }) => skill))];
 
 if (skills.length > 0) {

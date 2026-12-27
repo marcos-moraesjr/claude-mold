@@ -52,6 +52,12 @@
     ],
     "PreToolUse": [
       {
+        "matcher": "ExitPlanMode|TodoWrite|TaskCreate",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/exigir-tarefa-longa.mjs\"" }
+        ]
+      },
+      {
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/limite-subagente.mjs\"" }
         ]

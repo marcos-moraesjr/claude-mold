@@ -21,7 +21,7 @@ e skill pessoal de mesmo nome convive com a do plugin.
 - **Skills:** `mold:commit`, `mold:deploy`, `mold:documentar`, `mold:fechar-entrega`,
   `mold:guardiao`, `mold:maestro`, `mold:protocolo-remoto`, `mold:tarefa-longa`.
 - **Hooks:** reserva de arquivos entre sessões paralelas (a primeira edição reserva; arquivo de
-  outra sessão é bloqueado), proteção do stage, do push e das mensagens de commit, sugestão de skill, checagem de qualidade
+  outra sessão é bloqueado), proteção do stage, do push e das mensagens de commit, sugestão de skill, exigência da `tarefa-longa` em plano e lista de 3+ passos, checagem de qualidade
   no fim do turno e aviso de contexto grande.
 
 ## Maestro
