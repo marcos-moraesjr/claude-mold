@@ -16,4 +16,5 @@ Seu contexto é limitado:
 - Não releia o que já está no contexto.
 - Agrupe leituras e comandos independentes na mesma requisição.
 - Rode só os testes do que mudou. A checagem completa só quando a etapa for ela.
+- Comando demorado roda em primeiro plano, com `timeout` de até 600000. Nunca espere com `sleep`.
 - Comece pelo ponto de retomada do documento da tarefa; não explore o que ele já informa.

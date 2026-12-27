@@ -1,7 +1,7 @@
 ---
 name: maestro
 description: Executa as etapas de uma ou mais tarefas longas, um subagente com contexto limpo por etapa. Só por pedido do usuário, com /mold:maestro.
-argument-hint: <tarefa> [outras tarefas] [meta=120]
+argument-hint: <tarefa> [outras tarefas] [meta=120] [parado=10]
 disable-model-invocation: true
 model: haiku
 ---
@@ -35,7 +35,22 @@ para perguntar algo. O executor que termina abaixo de 75k já recebe a próxima 
    Responda em até 5 linhas: FEITO, PARCIAL ou BLOQUEADO, testes e pendências.
    ```
 
-3. Espere os avisos de término. Não consulte o andamento.
+3. Ligue o vigia em segundo plano (`run_in_background`), com o id de cada subagente ativo.
+   Padrão: `parado=10` (minutos). Se o projeto exigir RTK, use `rtk bypass node`, que não resume a saída.
+
+   ```
+   node "${CLAUDE_PLUGIN_ROOT}/hooks/vigia-executor.mjs" ${CLAUDE_SESSION_ID} 10 <id> <id>
+   ```
+
+   A cada subagente novo, pare o vigia anterior (`TaskStop`) e ligue outro com os ids ativos.
+   Espere os avisos. Não consulte o andamento por conta própria.
+   - **`PARADO` com ferramenta sem resposta:** pode ser permissão esperando o usuário. Mostre
+     o relatório e pergunte com `AskUserQuestion`: esperar (recomendada) ou reiniciar.
+   - **`PARADO` sem ferramenta pendente:** reinicie.
+   - **Reiniciar:** `TaskStop` no subagente e dispare outro na mesma etapa, mandando retomar
+     por `Retomar` e incluindo as últimas ações do relatório. Máximo 1 reinício por etapa;
+     travou de novo, pare a tarefa e relate.
+   - **`ENCERRADOS` ou `SEM TRANSCRIPT`:** não ligue outro vigia sem subagente novo; relate o segundo.
 4. A cada término, trate só aquela tarefa, sem esperar as outras. Releia as etapas,
    repasse o resumo com o nome da tarefa e:
    - **`FEITO`:** com etapa aberta, dispare novo subagente nela. Sem etapa aberta, audite (passo 5).

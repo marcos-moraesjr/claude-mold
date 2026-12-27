@@ -34,6 +34,8 @@ O subagente que termina uma etapa abaixo de 75k já faz a próxima.
 O subagente é o `mold:executor`, que recebe as mesmas instruções e o índice do projeto.
 Ao final de cada tarefa, o `mold:auditor` confere as etapas contra o documento, roda a
 checagem completa e só ele apaga o documento.
+Um vigia em segundo plano acusa executor sem atividade há 10 minutos (`parado=10`); o
+maestro reinicia da mesma etapa, perguntando antes se houver ferramenta sem resposta.
 
 Na meta de contexto (padrão 120, em milhares de tokens) o subagente documenta e encerra, e outro continua.
 Na meta, ele ainda termina a etapa se o que falta for pouco.
