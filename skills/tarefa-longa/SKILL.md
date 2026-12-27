@@ -10,7 +10,7 @@ Estado em `docs/em-andamento/<tarefa>.md`, para outro agente retomar lendo só e
 - Início: crie após o plano aprovado. Retomada: leia antes de explorar.
 - Tamanho das etapas: cada uma cabe em 90k tokens de contexto, contados os ~30k iniciais.
   Ao planejar, busque este projeto em `~/.claude/mold/consumo.jsonl` (se existir): etapa com
-  `PARCIAL` ou `pico` alto indica trabalho a dividir mais.
+  `PARCIAL` ou `pico` menos `inicio` alto indica trabalho a dividir mais.
 - Fim de cada etapa: atualize antes de seguir.
 - Dúvida ou decisão em aberto surgida ao fim da etapa N: não deixe só no texto de
   entrega. Registre cada uma como etapa intermediária N.1, N.2, N.3… no checklist e

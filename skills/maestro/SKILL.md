@@ -1,7 +1,7 @@
 ---
 name: maestro
 description: Executa as etapas de uma ou mais tarefas longas, um subagente com contexto limpo por etapa. Só por pedido do usuário, com /mold:maestro.
-argument-hint: <tarefa> [outras tarefas] [meta=120] [auto]
+argument-hint: <tarefa> [outras tarefas] [meta=120]
 disable-model-invocation: true
 model: haiku
 ---
@@ -13,7 +13,8 @@ Argumentos: `$ARGUMENTS`. Cada tarefa é `docs/em-andamento/<tarefa>.md` (skill
 (milhares de tokens).
 
 Você só coordena: não leia código, não implemente, não rode testes. Chamar este comando
-autoriza os subagentes.
+autoriza os subagentes e todas as etapas abertas: siga sem pedir aprovação e só interrompa
+para perguntar algo. O executor que termina abaixo de 100k já recebe a próxima etapa por hook.
 
 1. De cada documento, leia só o status e as etapas (Grep). Pegue a primeira `- [ ]`.
    Tarefa sem etapa aberta ou bloqueada: avise e deixe de fora.
@@ -36,8 +37,9 @@ autoriza os subagentes.
 3. Espere os avisos de término. Não consulte o andamento.
 4. A cada término, trate só aquela tarefa, sem esperar as outras. Releia as etapas,
    repasse o resumo com o nome da tarefa e:
-   - **Etapa com `[x]`:** peça aprovação para a próxima. Com `auto`, siga.
+   - **`FEITO`:** com etapa aberta, dispare novo subagente nela. Sem etapa aberta, encerre a tarefa.
    - **`PARCIAL`:** dispare novo subagente na mesma etapa. No máximo 2 continuações;
      depois, pare e proponha dividir a etapa.
-   - **`BLOQUEADO`:** faça a pergunta ao usuário.
+   - **`BLOQUEADO`:** pergunte com `AskUserQuestion`, a recomendada primeiro. Com a resposta,
+     dispare novo subagente na etapa e inclua a decisão no pedido.
    - **Qualquer outro caso:** pare essa tarefa e relate. Não tente de novo sozinho.

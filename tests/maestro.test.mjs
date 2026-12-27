@@ -94,6 +94,35 @@ test("ao fim do executor, registra tarefa, etapa, pico de contexto e resultado",
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
+test("abaixo de 100k e com FEITO, o mesmo executor recebe a próxima etapa", () => {
+  const home = join(root, "home-cadeia");
+  const doc = join(root, "docs/em-andamento/cadeia.md");
+  mkdirSync(join(root, "docs/em-andamento"), { recursive: true });
+  const write = (steps, status = "em andamento") => writeFileSync(doc, ["Status: " + status, ...steps].join("\n"));
+  const prompt = "[mold:maestro doc=docs/em-andamento/cadeia.md meta=120]\nFaça só a etapa 1, seguindo as regras.";
+  const agent = (tokens) => subagent(tokens, "cadeia", prompt);
+  write(["- [x] 1. base", "- [ ] 2. tela"]);
+  const input = agent(60_000);
+  assert.match(stop(input, "FEITO", home), /"block".*60k.*2\. tela/);
+  assert.equal(stop(input, "FEITO", home), "", "etapa não marcada não repete");
+  assert.equal(stop(agent(100_000), "FEITO", home), "");
+  assert.equal(stop(agent(60_000), "PARCIAL", home), "");
+  assert.equal(stop(agent(60_000), "BLOQUEADO: qual?", home), "");
+  write(["- [ ] 2. tela"], "bloqueada");
+  assert.equal(stop(agent(60_000), "FEITO", home), "");
+  write(["- [x] 2. tela"]);
+  assert.equal(stop(agent(60_000), "FEITO", home), "");
+  const lines = readFileSync(join(home, ".claude/mold/consumo.jsonl"), "utf8").trim().split("\n");
+  const [first, second] = lines.map((line) => JSON.parse(line));
+  assert.deepEqual([first.etapa, first.inicio, second.etapa, second.inicio], ["1", 0, "2", 60_000]);
+});
+
+test("maestro segue sozinho e só para para perguntar", () => {
+  const skill = read("skills/maestro/SKILL.md");
+  assert.doesNotMatch(skill, /\bauto\b|peça aprovação/);
+  assert.match(skill, /AskUserQuestion/);
+});
+
 test("executor recebe as instruções e o índice do projeto no SubagentStart", () => {
   mkdirSync(join(root, ".claude/skills"), { recursive: true });
   mkdirSync(join(root, "docs/em-andamento"), { recursive: true });
