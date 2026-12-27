@@ -1,7 +1,7 @@
 // Decide se o executor que acabou uma etapa segue para a próxima, sem carregar tudo de novo.
 import { existsSync, readFileSync } from "node:fs";
 
-const CEILING = 100_000;
+const CEILING = 75_000;
 const BLOCKED = /^Status:\s*bloqueada/im;
 const OPEN_STEP = /^\s*- \[ \] (.+)$/m;
 const STEP_ID = /^\W*(?:etapa\s+)?(\d+(?:\.\d+)*)/i;
@@ -24,6 +24,6 @@ export function nextStep({ doc, done, result, tokens }) {
 }
 
 export const order = (step, tokens) =>
-  `Contexto em ${Math.round(tokens / 1000)}k, abaixo de 100k. Faça agora a próxima etapa do mesmo ` +
+  `Contexto em ${Math.round(tokens / 1000)}k, abaixo de 75k. Faça agora a próxima etapa do mesmo ` +
   `documento: "${step.line}". Valem as mesmas regras. Se ela exigir decisão do usuário, responda ` +
   "BLOQUEADO: <pergunta>. A resposta final começa por FEITO, PARCIAL ou BLOQUEADO e cobre todas as etapas feitas.";

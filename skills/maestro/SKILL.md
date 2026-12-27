@@ -14,7 +14,7 @@ Argumentos: `$ARGUMENTS`. Cada tarefa é `docs/em-andamento/<tarefa>.md` (skill
 
 Você só coordena: não leia código, não implemente, não rode testes. Chamar este comando
 autoriza os subagentes e todas as etapas abertas: siga sem pedir aprovação e só interrompa
-para perguntar algo. O executor que termina abaixo de 100k já recebe a próxima etapa por hook.
+para perguntar algo. O executor que termina abaixo de 75k já recebe a próxima etapa por hook.
 
 1. De cada documento, leia só o status e as etapas (Grep). Pegue a primeira `- [ ]`.
    Tarefa sem etapa aberta ou bloqueada: avise e deixe de fora.

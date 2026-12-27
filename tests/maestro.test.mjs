@@ -94,7 +94,7 @@ test("ao fim do executor, registra tarefa, etapa, pico de contexto e resultado",
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("abaixo de 100k e com FEITO, o mesmo executor recebe a próxima etapa", () => {
+test("abaixo de 75k e com FEITO, o mesmo executor recebe a próxima etapa", () => {
   const home = join(root, "home-cadeia");
   const doc = join(root, "docs/em-andamento/cadeia.md");
   mkdirSync(join(root, "docs/em-andamento"), { recursive: true });
@@ -105,7 +105,7 @@ test("abaixo de 100k e com FEITO, o mesmo executor recebe a próxima etapa", () 
   const input = agent(60_000);
   assert.match(stop(input, "FEITO", home), /"block".*60k.*2\. tela/);
   assert.equal(stop(input, "FEITO", home), "", "etapa não marcada não repete");
-  assert.equal(stop(agent(100_000), "FEITO", home), "");
+  assert.equal(stop(agent(75_000), "FEITO", home), "");
   assert.equal(stop(agent(60_000), "PARCIAL", home), "");
   assert.equal(stop(agent(60_000), "BLOQUEADO: qual?", home), "");
   write(["- [ ] 2. tela"], "bloqueada");

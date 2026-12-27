@@ -29,7 +29,7 @@ e skill pessoal de mesmo nome convive com a do plugin.
 `/mold:maestro <tarefa> [outras tarefas] [meta=120]` executa as etapas de
 `docs/em-andamento/<tarefa>.md`, um subagente por etapa. Várias tarefas rodam em paralelo.
 Segue até a última etapa e só para para perguntar algo.
-O subagente que termina uma etapa abaixo de 100k já faz a próxima.
+O subagente que termina uma etapa abaixo de 75k já faz a próxima.
 
 O subagente é o `mold:executor`, que recebe as mesmas instruções e o índice do projeto.
 
