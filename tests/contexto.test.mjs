@@ -54,9 +54,12 @@ test("com stop_hook_active não bloqueia nem gasta o aviso da sessão", () => {
 
 const decide = (command) => run("require-rtk.mjs", { tool_input: { command } });
 
-test("rtk bypass cat para ler arquivo é negado e aponta o Read", () => {
-  assert.match(decide("rtk bypass cat a.ts b.ts"), /"deny".*Read/);
-  assert.match(decide("cd x && rtk bypass cat a.ts 2>/dev/null"), /"deny"/);
+test("rtk bypass cat para ler arquivo passa com aviso que aponta o Read", () => {
+  for (const command of ["rtk bypass cat a.ts b.ts", "cd x && rtk bypass cat a.ts 2>/dev/null"]) {
+    const output = JSON.parse(decide(command)).hookSpecificOutput;
+    assert.equal(output.permissionDecision, undefined);
+    assert.match(output.additionalContext, /Read/);
+  }
 });
 
 test("rtk bypass cat com heredoc, redirecionamento ou pipe passa", () => {

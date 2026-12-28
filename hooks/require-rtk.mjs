@@ -1,5 +1,5 @@
 // Hook PreToolUse (Bash): nega comando de shell sem `rtk` em nenhum trecho e
-// leitura de arquivo por `rtk bypass cat`.
+// avisa, sem negar, a leitura de arquivo por `rtk bypass cat`.
 // Regra: instrucoes/rtk.md.
 // Desligado por padrão: só age com a opção `rtk` do plugin ligada.
 import { rtkActive } from "./rtk-available.mjs";
@@ -27,17 +27,13 @@ function readStdin() {
 const DISCARDED = /\d?>\s*\/dev\/null|2>&1/g;
 const BYPASS_READ = /^rtk\s+bypass\s+cat\b[^<>|]*$/;
 
-function deny(reason) {
-  process.stdout.write(
-    JSON.stringify({
-      hookSpecificOutput: {
-        hookEventName: "PreToolUse",
-        permissionDecision: "deny",
-        permissionDecisionReason: reason,
-      },
-    }),
-  );
+function respond(fields) {
+  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", ...fields } }));
 }
+
+const deny = (reason) => respond({ permissionDecision: "deny", permissionDecisionReason: reason });
+// Negar a leitura derrubava o comando composto inteiro e custava uma chamada a mais.
+const warn = (context) => respond({ additionalContext: context });
 
 // Apaga heredocs e textos entre aspas para não confundir `;`/`&&` internos. Mantém o
 // comprimento: as posições no texto mascarado valem no comando original.
@@ -69,7 +65,7 @@ const offenders = parts.filter(({ text }) => !EXEMPT.test(text) && !KEYWORD.test
 
 // Um trecho com rtk basta: negar o composto inteiro custava mais do que a saída poupada.
 if (parts.some(({ text }) => BYPASS_READ.test(text))) {
-  deny("Opção RTK do plugin mold: não leia arquivo com rtk bypass cat. Use a ferramenta Read, com offset e limit no trecho necessário.");
+  warn("Opção RTK do plugin mold: rtk bypass cat despeja o arquivo inteiro. Nas próximas leituras, use a ferramenta Read, com offset e limit no trecho necessário.");
 } else if (offenders.length && !parts.some(({ text }) => /^rtk\s/.test(text))) {
   deny(`Opção RTK do plugin mold: comando de shell leva o prefixo rtk. Refaça como:\n${prefixed(command, offenders)}\nSe a saída ficou inutilizável, use "rtk bypass <cmd>".`);
 }
