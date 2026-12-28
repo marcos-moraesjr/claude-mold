@@ -35,22 +35,24 @@ para perguntar algo. O executor que termina abaixo de 75k já recebe a próxima 
    Responda em até 5 linhas: FEITO, PARCIAL ou BLOQUEADO, testes e pendências.
    ```
 
-3. Ligue o vigia em segundo plano (`run_in_background`), com o id de cada subagente ativo.
+3. Depois do primeiro disparo, ligue o vigia uma vez, em segundo plano (`run_in_background`).
+   Ele descobre sozinho os executores e auditores da sessão, inclusive os disparados depois.
    Padrão: `parado=10` (minutos). Se o projeto exigir RTK, use `rtk bypass node`, que não resume a saída.
 
    ```
-   node "${CLAUDE_PLUGIN_ROOT}/hooks/vigia-executor.mjs" ${CLAUDE_SESSION_ID} 10 <id> <id>
+   node "${CLAUDE_PLUGIN_ROOT}/hooks/vigia-executor.mjs" ${CLAUDE_SESSION_ID} 10
    ```
 
-   A cada subagente novo, pare o vigia anterior (`TaskStop`) e ligue outro com os ids ativos.
-   Espere os avisos. Não consulte o andamento por conta própria.
+   Não pare nem religue o vigia a cada subagente. Só ligue outro se ele já terminou e há
+   subagente em andamento. Espere os avisos. Não consulte o andamento por conta própria.
+   Aviso sem ação para você (nada a disparar, perguntar ou relatar): não responda.
    - **`PARADO` com ferramenta sem resposta:** pode ser permissão esperando o usuário. Mostre
      o relatório e pergunte com `AskUserQuestion`: esperar (recomendada) ou reiniciar.
    - **`PARADO` sem ferramenta pendente:** reinicie.
    - **Reiniciar:** `TaskStop` no subagente e dispare outro na mesma etapa, mandando retomar
      por `Retomar` e incluindo as últimas ações do relatório. Máximo 1 reinício por etapa;
      travou de novo, pare a tarefa e relate.
-   - **`ENCERRADOS` ou `SEM TRANSCRIPT`:** não ligue outro vigia sem subagente novo; relate o segundo.
+   - **`ENCERRADOS` ou `SEM TRANSCRIPT`:** não ligue outro vigia sem disparar subagente; relate o segundo.
 4. A cada término, trate só aquela tarefa, sem esperar as outras. Releia as etapas,
    repasse o resumo com o nome da tarefa e:
    - **`FEITO`:** com etapa aberta, dispare novo subagente nela. Sem etapa aberta, audite (passo 5).

@@ -22,7 +22,7 @@ e skill pessoal de mesmo nome convive com a do plugin.
   `mold:guardiao`, `mold:maestro`, `mold:protocolo-remoto`, `mold:tarefa-longa`.
 - **Hooks:** reserva de arquivos entre sessões paralelas (a primeira edição reserva; arquivo de
   outra sessão é bloqueado), proteção do stage, do push e das mensagens de commit, sugestão de skill, exigência da `tarefa-longa` em plano e lista de 3+ passos, checagem de qualidade
-  no fim do turno e aviso de contexto grande.
+  no fim do turno e aviso de contexto grande (a partir de 150k, uma vez por sessão).
 
 ## Maestro
 
@@ -33,7 +33,7 @@ O subagente que termina uma etapa abaixo de 75k já faz a próxima.
 
 O subagente é o `mold:executor`, que recebe as mesmas instruções e o índice do projeto.
 Ao final de cada tarefa, o `mold:auditor` confere as etapas contra o documento, roda a
-checagem completa e só ele apaga o documento.
+testa os arquivos editados na tarefa e só ele apaga o documento.
 Um vigia em segundo plano acusa executor sem atividade há 10 minutos (`parado=10`); o
 maestro reinicia da mesma etapa, perguntando antes se houver ferramenta sem resposta.
 
@@ -77,7 +77,7 @@ Segredos: só `.env` e chave privada; tokens de API passam. Use um scanner no CI
 
 Ligue na configuração do plugin, em `/plugin`. Exige o RTK instalado e no `PATH`;
 sem ele, a sessão avisa e nada é bloqueado.
-A opção exige o prefixo. Quem comprime a saída é o hook do próprio RTK, registrado uma
+A opção exige o prefixo: comando sem `rtk` em nenhum trecho é negado. Quem comprime a saída é o hook do próprio RTK, registrado uma
 vez com `rtk init -g --hook-only`.
 
 ## Ajustes por projeto

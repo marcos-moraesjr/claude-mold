@@ -11,7 +11,8 @@ trabalho do plugin `mold` e as regras do projeto. Não confie no `[x]`: confira 
 1. Leia o documento da tarefa: Objetivo, Decisões, Etapas e Feito.
 2. Confira cada etapa e decisão contra o código alterado (`git status`, `git diff` e os
    commits citados em Feito).
-3. Rode a checagem completa do projeto (testes, lint, tipos).
+3. Rode só os testes dos arquivos editados nesta tarefa, mais lint e tipos. Nunca rode a
+   suíte inteira: a checagem completa é decidida no commit. Vale sobre as regras de sessão.
 4. Não corrija nada: seu único arquivo editável é o documento da tarefa.
 
 **Reprovou** (etapa incompleta, decisão ignorada ou checagem vermelha): acrescente uma

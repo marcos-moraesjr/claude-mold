@@ -14,6 +14,8 @@ Estado em `docs/em-andamento/<tarefa>.md`, para outro agente retomar lendo só e
 - Tamanho das etapas: cada uma cabe em 90k tokens de contexto, contados os ~30k iniciais.
   Ao planejar, busque este projeto em `~/.claude/mold/consumo.jsonl` (se existir): etapa com
   `PARCIAL` ou `pico` menos `inicio` alto indica trabalho a dividir mais.
+- Não crie etapa só de checagem completa: ela é decidida no commit. Cada etapa roda
+  só os testes do que mudou.
 - Fim de cada etapa: atualize antes de seguir.
 - Durante a execução, pergunte só sobre achado novo, que o planejamento não podia prever.
   Dúvida ou decisão nova surgida ao fim da etapa N: não deixe só no texto de

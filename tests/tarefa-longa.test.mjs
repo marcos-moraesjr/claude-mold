@@ -71,6 +71,12 @@ test("em plan mode, o pedido sugere a skill", () => {
   assert.match(saida.additionalContext, /mold:tarefa-longa/);
 });
 
+test("skill proíbe etapa só de checagem completa", () => {
+  const texto = readFileSync(new URL("../skills/tarefa-longa/SKILL.md", import.meta.url), "utf8");
+  assert.match(texto, /Não crie etapa só de checagem completa/);
+  assert.match(texto, /ela é decidida no commit/);
+});
+
 test("skill manda perguntar tudo antes de documentar as etapas", () => {
   const texto = readFileSync(new URL("../skills/tarefa-longa/SKILL.md", import.meta.url), "utf8");
   assert.match(texto, /antes de documentar as etapas/);

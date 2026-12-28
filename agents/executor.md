@@ -15,6 +15,8 @@ Seu contexto é limitado:
 - Grep antes de ler. Leia só o trecho, com `offset` e `limit`, inclusive em documentos.
 - Não releia o que já está no contexto.
 - Agrupe leituras e comandos independentes na mesma requisição.
-- Rode só os testes do que mudou. A checagem completa só quando a etapa for ela.
+- Rode só os testes dos arquivos editados nesta tarefa, pelo caminho ou nome do teste. Nunca rode a
+  suíte inteira: a checagem completa é decidida no commit. Vale sobre as regras de sessão.
 - Comando demorado roda em primeiro plano, com `timeout` de até 600000. Nunca espere com `sleep`.
+  Acima de 5 min o cache expira e é regravado: divida ou filtre o comando para ficar abaixo.
 - Comece pelo ponto de retomada do documento da tarefa; não explore o que ele já informa.

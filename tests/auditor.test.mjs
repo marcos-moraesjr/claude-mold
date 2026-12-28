@@ -41,6 +41,14 @@ test("auditor é agente próprio e recebe as instruções do projeto", () => {
   assert.match("mold:auditor", new RegExp(hooks.SubagentStart[0].matcher));
 });
 
+test("auditor e executor testam só o que a tarefa editou", () => {
+  for (const agente of ["agents/auditor.md", "agents/executor.md"]) {
+    assert.match(read(agente), /só os testes dos arquivos editados nesta tarefa/, agente);
+    assert.match(read(agente), /Nunca rode a\s+suíte inteira/, agente);
+  }
+  assert.doesNotMatch(read("agents/auditor.md"), /Rode a checagem completa/);
+});
+
 test("maestro chama o auditor e executor e tarefa-longa não apagam", () => {
   assert.match(read("skills/maestro/SKILL.md"), /mold:auditor/);
   assert.match(read("agents/executor.md"), /Nunca apague/);

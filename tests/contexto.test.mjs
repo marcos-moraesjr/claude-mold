@@ -24,16 +24,32 @@ function run(script, input) {
   return result.stdout;
 }
 
-function alert(tokens) {
+let sessions = 0;
+const newSession = () => `${process.pid}-${Date.now()}-${++sessions}`;
+
+function alert(tokens, session = newSession(), extra = {}) {
   const transcript = join(root, `${tokens}.jsonl`);
   writeFileSync(transcript, JSON.stringify({ message: { usage: { input_tokens: tokens } } }));
-  return run("alerta-contexto.mjs", { transcript_path: transcript, session_id: `${process.pid}-${tokens}` });
+  return run("alerta-contexto.mjs", { transcript_path: transcript, session_id: session, ...extra });
 }
 
-test("aviso de contexto começa em 100k e orienta gravar o estado e dar /clear", () => {
-  assert.equal(alert(99_000), "");
-  assert.match(alert(101_000), /100k.*docs\/em-andamento.*\/clear/);
-  assert.match(alert(160_000), /150k/);
+test("a partir de 150k, bloqueia o fim do turno e manda gravar o estado e propor /clear", () => {
+  assert.equal(alert(149_000), "");
+  const { decision, reason } = JSON.parse(alert(150_000));
+  assert.equal(decision, "block");
+  assert.match(reason, /150k.*docs\/em-andamento.*\/clear/);
+});
+
+test("bloqueia uma única vez por sessão", () => {
+  const session = newSession();
+  assert.match(alert(151_000, session), /"block"/);
+  assert.equal(alert(210_000, session), "");
+});
+
+test("com stop_hook_active não bloqueia nem gasta o aviso da sessão", () => {
+  const session = newSession();
+  assert.equal(alert(160_000, session, { stop_hook_active: true }), "");
+  assert.match(alert(160_000, session), /"block"/);
 });
 
 const decide = (command) => run("require-rtk.mjs", { tool_input: { command } });
@@ -48,4 +64,16 @@ test("rtk bypass cat com heredoc, redirecionamento ou pipe passa", () => {
   assert.equal(decide("rtk bypass cat a b > c"), "");
   assert.equal(decide("rtk bypass cat a.json | rtk jq ."), "");
   assert.equal(decide("rtk cat a.ts"), "");
+});
+
+test("comando composto com rtk em algum trecho passa", () => {
+  assert.equal(decide("cd x && rtk git log; ls src"), "");
+  assert.equal(decide("rtk ls; rtk bypass node a.mjs\ncat b"), "");
+});
+
+test("sem rtk em nenhum trecho, a negação devolve o comando inteiro corrigido", () => {
+  const reason = (command) => JSON.parse(decide(command)).hookSpecificOutput.permissionDecisionReason;
+  assert.ok(reason("cd x && A=1 git status; ls src").includes("cd x && A=1 rtk git status; rtk ls src"));
+  assert.ok(reason('git commit -m "a; b && c"').includes('rtk git commit -m "a; b && c"'));
+  assert.ok(reason("cat > a <<EOF\nls; pwd\nEOF").includes("rtk cat > a <<EOF\nls; pwd\nEOF"));
 });

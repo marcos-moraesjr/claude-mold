@@ -123,6 +123,14 @@ test("maestro segue sozinho e só para para perguntar", () => {
   assert.match(skill, /AskUserQuestion/);
 });
 
+test("maestro liga o vigia uma vez e não responde a aviso sem ação", () => {
+  const skill = read("skills/maestro/SKILL.md");
+  assert.match(skill, /vigia-executor\.mjs" \$\{CLAUDE_SESSION_ID\} 10\n/);
+  assert.doesNotMatch(skill, /<id>|ids ativos/);
+  assert.match(skill, /ligue o vigia uma vez/i);
+  assert.match(skill, /Aviso sem ação.*não responda/);
+});
+
 test("executor recebe as instruções e o índice do projeto no SubagentStart", () => {
   mkdirSync(join(root, ".claude/skills"), { recursive: true });
   mkdirSync(join(root, "docs/em-andamento"), { recursive: true });
