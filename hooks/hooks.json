@@ -32,6 +32,7 @@
     "SessionEnd": [
       {
         "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/metricas.mjs\"" },
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/lock.mjs\" hook" }
         ]
       }
@@ -85,6 +86,7 @@
     "Stop": [
       {
         "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/metricas.mjs\"" },
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/lock.mjs\" hook" },
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/alerta-contexto.mjs\"" },
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/check-quality.mjs\"", "timeout": 120 }

@@ -19,7 +19,7 @@ e skill pessoal de mesmo nome convive com a do plugin.
 - **Instruções** (injetadas no início da sessão): um pedido por vez, TDD, regras de Git,
   dívida técnica, código, documentação e estilo de resposta curto (desliga com "normal mode").
 - **Skills:** `mold:commit`, `mold:deploy`, `mold:documentar`, `mold:fechar-entrega`,
-  `mold:guardiao`, `mold:maestro`, `mold:protocolo-remoto`, `mold:tarefa-longa`.
+  `mold:guardiao`, `mold:maestro`, `mold:protocolo-remoto`, `mold:relatorio`, `mold:tarefa-longa`.
 - **Hooks:** reserva de arquivos entre sessões paralelas (a primeira edição reserva; arquivo de
   outra sessão é bloqueado), proteção do stage, do push e das mensagens de commit, sugestão de skill, exigência da `tarefa-longa` em plano e lista de 3+ passos, checagem de qualidade
   no fim do turno e aviso de contexto grande (a partir de 150k, uma vez por sessão).
@@ -102,6 +102,14 @@ Sem declaração, só o limite de 500 linhas por arquivo é conferido, com aviso
 por sessão. A comparação parte do `HEAD` do início da sessão, então commit no meio
 não esconde mudança. Reprovação repetida no mesmo turno vira aviso, sem bloquear.
 Troca de branch ou `pull` na sessão inclui as mudanças trazidas.
+
+## Gasto de tokens
+
+No fim de cada turno e da sessão, um hook grava o gasto em
+`~/.claude/mold/metricas/<sessão>.json`, por skill, agente e modelo. Não chama o modelo.
+`/mold:relatorio` soma por skill, projeto, versão do plugin, modelo ou sessão, e importa
+as sessões antigas. A atribuição usa campos internos do transcript, que podem mudar.
+Sessão retomada em fork repete o histórico e conta em dobro entre as duas.
 
 ## Testes
 
