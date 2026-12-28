@@ -24,32 +24,16 @@ function run(script, input) {
   return result.stdout;
 }
 
-let sessions = 0;
-const newSession = () => `${process.pid}-${Date.now()}-${++sessions}`;
-
-function alert(tokens, session = newSession(), extra = {}) {
+function alert(tokens) {
   const transcript = join(root, `${tokens}.jsonl`);
   writeFileSync(transcript, JSON.stringify({ message: { usage: { input_tokens: tokens } } }));
-  return run("alerta-contexto.mjs", { transcript_path: transcript, session_id: session, ...extra });
+  return run("alerta-contexto.mjs", { transcript_path: transcript, session_id: `${process.pid}-${tokens}` });
 }
 
-test("a partir de 150k, bloqueia o fim do turno e manda gravar o estado e propor /clear", () => {
-  assert.equal(alert(149_000), "");
-  const { decision, reason } = JSON.parse(alert(150_000));
-  assert.equal(decision, "block");
-  assert.match(reason, /150k.*docs\/em-andamento.*\/clear/);
-});
-
-test("bloqueia uma única vez por sessão", () => {
-  const session = newSession();
-  assert.match(alert(151_000, session), /"block"/);
-  assert.equal(alert(210_000, session), "");
-});
-
-test("com stop_hook_active não bloqueia nem gasta o aviso da sessão", () => {
-  const session = newSession();
-  assert.equal(alert(160_000, session, { stop_hook_active: true }), "");
-  assert.match(alert(160_000, session), /"block"/);
+test("aviso de contexto começa em 100k e orienta gravar o estado e dar /clear", () => {
+  assert.equal(alert(99_000), "");
+  assert.match(alert(101_000), /100k.*docs\/em-andamento.*\/clear/);
+  assert.match(alert(160_000), /150k/);
 });
 
 const decide = (command) => run("require-rtk.mjs", { tool_input: { command } });

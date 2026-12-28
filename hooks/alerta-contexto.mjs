@@ -1,10 +1,11 @@
-// Hook Stop: a partir de 150k tokens, bloqueia o fim do turno uma vez por sessão,
-// porque só assim o aviso chega ao modelo.
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+// Hook Stop: avisa quando o contexto da sessão passa de 100k tokens e, depois,
+// a cada marca de 50k (150k, 200k...). Cada marca avisa uma vez por sessão.
+import { readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const LIMIT = 150_000;
+const FIRST_MARK = 100_000;
+const STEP = 50_000;
 
 function contextTokens(transcriptPath) {
   const lines = readFileSync(transcriptPath, "utf8").split("\n");
@@ -23,20 +24,33 @@ function contextTokens(transcriptPath) {
   return 0;
 }
 
-function blockOnce(input) {
-  // Turno já reaberto por um hook: bloquear de novo pode prender a sessão em laço.
-  if (input.stop_hook_active) return;
-  const stateFile = join(tmpdir(), `claude-contexto-${input.session_id}`);
-  if (existsSync(stateFile)) return;
-  const tokens = contextTokens(input.transcript_path);
-  if (tokens < LIMIT) return;
-  writeFileSync(stateFile, String(tokens));
-  const reason = `Contexto da sessão em ${Math.round(tokens / 1000)}k tokens (limite: ${LIMIT / 1000}k). Grave o estado em docs/em-andamento e proponha /clear ao usuário.`;
-  process.stdout.write(JSON.stringify({ decision: "block", reason }));
+// Maior marca já ultrapassada; 0 abaixo da primeira.
+function reachedMark(tokens) {
+  if (tokens < FIRST_MARK) return 0;
+  if (tokens < FIRST_MARK + STEP) return FIRST_MARK;
+  return Math.floor(tokens / STEP) * STEP;
+}
+
+function lastMark(stateFile) {
+  try {
+    return Number(readFileSync(stateFile, "utf8"));
+  } catch {
+    return 0;
+  }
 }
 
 try {
-  blockOnce(JSON.parse(readFileSync(0, "utf8")));
+  const input = JSON.parse(readFileSync(0, "utf8"));
+  const tokens = contextTokens(input.transcript_path);
+  const mark = reachedMark(tokens);
+  const stateFile = join(tmpdir(), `claude-contexto-${input.session_id}`);
+  const previous = lastMark(stateFile);
+  // Grava também quando a marca cai (compactação), para voltar a avisar.
+  if (mark !== previous) writeFileSync(stateFile, String(mark));
+  if (mark > previous) {
+    const message = `Contexto da sessão passou de ${mark / 1000}k tokens (atual: ${Math.round(tokens / 1000)}k). Grave o estado em docs/em-andamento e dê /clear.`;
+    process.stdout.write(JSON.stringify({ systemMessage: message }));
+  }
 } catch {
   // Aviso é acessório: falha nunca interrompe a sessão.
 }

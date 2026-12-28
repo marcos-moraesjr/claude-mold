@@ -22,7 +22,7 @@ e skill pessoal de mesmo nome convive com a do plugin.
   `mold:guardiao`, `mold:maestro`, `mold:protocolo-remoto`, `mold:relatorio`, `mold:tarefa-longa`.
 - **Hooks:** reserva de arquivos entre sessões paralelas (a primeira edição reserva; arquivo de
   outra sessão é bloqueado), proteção do stage, do push e das mensagens de commit, sugestão de skill, exigência da `tarefa-longa` em plano e lista de 3+ passos, checagem de qualidade
-  no fim do turno e aviso de contexto grande (a partir de 150k, uma vez por sessão).
+  no fim do turno e aviso de contexto grande.
 
 ## Maestro
 
